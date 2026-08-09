@@ -43,7 +43,7 @@ const GitSequencer = () => {
     const [platform, setPlatform] = useState('github');
 
     // Custom hooks for audio
-    const audioEngine = useAudioEngine(username, volumes, data);
+    const audioEngine = useAudioEngine(username, volumes);
     const sequencer = useSequencer(audioEngine, username);
 
     const {

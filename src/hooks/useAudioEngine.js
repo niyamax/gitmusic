@@ -80,34 +80,41 @@ const VELOCITIES = [0, 0.5, 0.6, 0.7, 0.8];
 // Default volumes if not provided
 const DEFAULT_VOLUMES = { melody: -10, pad: -20, drum: -8, metal: -14 };
 
-// Palette of soothing sounds
-const SOOTHING_TYPES = ['fmsine', 'fattriangle', 'fmtriangle', 'pulse'];
-
-// Fallback hash for initial load
-export const getSignatureOscillator = (username) => {
-    let hash = 0;
-    for (let i = 0; i < username.length; i++) {
-        hash = username.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    return SOOTHING_TYPES[Math.abs(hash) % SOOTHING_TYPES.length];
+// Sampled grand piano (Salamander, hosted by Tone.js). Covers the melody
+// range with real recordings; Sampler pitch-shifts between anchor notes.
+const PIANO_BASE_URL = 'https://tonejs.github.io/audio/salamander/';
+const PIANO_SAMPLES = {
+    'F#3': 'Fs3.mp3', 'A3': 'A3.mp3',
+    'C4': 'C4.mp3', 'D#4': 'Ds4.mp3', 'F#4': 'Fs4.mp3', 'A4': 'A4.mp3',
+    'C5': 'C5.mp3', 'D#5': 'Ds5.mp3', 'F#5': 'Fs5.mp3', 'A5': 'A5.mp3',
+    'C6': 'C6.mp3'
 };
 
-export function useAudioEngine(username, volumes = DEFAULT_VOLUMES, data = null) {
+export function useAudioEngine(username, volumes = DEFAULT_VOLUMES) {
     const gainRef = useRef(null);
     const limiterRef = useRef(null);
-    const filterRef = useRef(null); // Low-pass filter for soothing tone
+    const compressorRef = useRef(null); // Gentle glue on the full mix
+    const filterRef = useRef(null); // Low-pass filter for felt-piano warmth
     const padFilterRef = useRef(null); // Dedicated filter for pads
-    const synthRef = useRef(null);
+    const padLfoRef = useRef(null); // Slow sweep on the pad filter for movement
+    const padChorusRef = useRef(null); // Stereo width for the pad
+    const pianoRef = useRef(null); // Sampled grand piano (async load)
+    const synthRef = useRef(null); // Synth fallback until/if samples load
     const padSynthRef = useRef(null);
-    const drumSynthRef = useRef(null);
-    const metalSynthRef = useRef(null);
+    const drumSynthRef = useRef(null); // Kick
+    const snareSynthRef = useRef(null);
+    const snareFilterRef = useRef(null);
+    const hatSynthRef = useRef(null);
+    const hatFilterRef = useRef(null);
     const recorderRef = useRef(null);
     const pianoReverbRef = useRef(null); // Reverb for Lead/Piano
     const padReverbRef = useRef(null);   // Massive Reverb for Pads
 
     // Initialize audio engine
     useEffect(() => {
-        // Master Gain (Fixed at 0dB, individual tracks controlled separately)
+        // Master chain: sources -> compressor -> limiter -> gain -> speakers.
+        // Everything flows through one path so speakers and recorder hear the
+        // same mix (previously the reverbs were double-routed to destination).
         gainRef.current = new Tone.Gain(1).toDestination();
 
         // Recorder
@@ -118,42 +125,45 @@ export function useAudioEngine(username, volumes = DEFAULT_VOLUMES, data = null)
         limiterRef.current.connect(gainRef.current);
         limiterRef.current.connect(recorderRef.current);
 
-        // 1. Piano Reverb (Clean but spacious)
+        // Gentle glue compression on the full mix
+        compressorRef.current = new Tone.Compressor({
+            threshold: -20,
+            ratio: 2.5,
+            attack: 0.02,
+            release: 0.25
+        });
+        compressorRef.current.connect(limiterRef.current);
+
+        // 1. Piano Reverb — spacious but dry enough that the piano reads
+        // as an instrument in a room, not a wash
         pianoReverbRef.current = new Tone.Reverb({
-            decay: 12,
-            preDelay: 0.01,
-            wet: 0.7
-        }).toDestination();
-        pianoReverbRef.current.connect(limiterRef.current);
+            decay: 8,
+            preDelay: 0.03,
+            wet: 0.4
+        });
+        pianoReverbRef.current.connect(compressorRef.current);
 
         // 2. Pad Reverb (Deep, atmospheric wash)
         padReverbRef.current = new Tone.Reverb({
             decay: 10,       // Huge decay
             preDelay: 0.5,  // Slow onset
-            wet: 0.8       // 100% Wet (pure atmosphere)
-        }).toDestination();
-        padReverbRef.current.connect(limiterRef.current);
+            wet: 0.8       // Pure atmosphere
+        });
+        padReverbRef.current.connect(compressorRef.current);
 
-        // Low-Pass Filter (Connects to Piano Reverb)
-        filterRef.current = new Tone.Filter(2500, "lowpass", -12);
+        // Felt-piano warmth: the lead plays through this into its reverb
+        filterRef.current = new Tone.Filter(3200, "lowpass", -12);
         filterRef.current.connect(pianoReverbRef.current);
 
-        // Determine Oscillator Type (Ambient Palette)
-        // If data exists, choose based on activity. Else, fallback to username hash.
-        let oscType = getSignatureOscillator(username);
+        // Lead: sampled grand piano. Loads async; the synth below covers
+        // playback until samples arrive (or if the CDN is unreachable).
+        pianoRef.current = new Tone.Sampler({
+            urls: PIANO_SAMPLES,
+            baseUrl: PIANO_BASE_URL,
+            release: 1.4
+        }).connect(filterRef.current);
+        pianoRef.current.volume.value = volumes.melody ?? DEFAULT_VOLUMES.melody;
 
-        if (data && data.weeks) {
-            let totalContribs = 0;
-            data.weeks.forEach(w => w.days.forEach(d => totalContribs += d.count));
-
-            // // Map intensity to sound texture - AMBIENT EDITION
-            // if (totalContribs < 500) oscType = 'fmsine';        // Electric Piano
-            // else if (totalContribs < 1500) oscType = 'fmsine';    // Soft Flute
-            // else if (totalContribs < 3000) oscType = 'fmsine'; // Warm Pad-like Lead
-            // else oscType = 'fmsine';                                // Richer tone for high energy
-        }
-
-        // Lead Synth (Piano/Pluck Vibe) -> Piano Reverb
         synthRef.current = new Tone.PolySynth(Tone.Synth, {
             oscillator: { type: 'fmsine' },
             envelope: {
@@ -162,69 +172,94 @@ export function useAudioEngine(username, volumes = DEFAULT_VOLUMES, data = null)
                 sustain: 0.2,
                 release: 2     // Long release tail
             }
-        }).connect(pianoReverbRef.current);
+        }).connect(filterRef.current);
         synthRef.current.volume.value = volumes.melody ?? DEFAULT_VOLUMES.melody;
 
-        // Pad Synth (Deep Background) -> Pad Reverb
-        // 1. Create a LowPass filter to cut the buzz
+        // Pad: detuned voices + chorus for width, slow filter sweep for
+        // movement so held chords evolve instead of sitting static
         padFilterRef.current = new Tone.Filter(800, "lowpass");
         padFilterRef.current.connect(padReverbRef.current);
 
+        padLfoRef.current = new Tone.LFO(0.05, 500, 1100);
+        padLfoRef.current.connect(padFilterRef.current.frequency);
+        padLfoRef.current.start();
+
+        padChorusRef.current = new Tone.Chorus({
+            frequency: 0.5,
+            delayTime: 3.5,
+            depth: 0.4,
+            wet: 0.3
+        }).start();
+        padChorusRef.current.connect(padFilterRef.current);
+
         padSynthRef.current = new Tone.PolySynth(Tone.Synth, {
-            oscillator: { type: "sawtooth" },
+            oscillator: { type: "fatsawtooth", count: 3, spread: 24 },
             envelope: {
                 attack: 2,
                 decay: 0.1,
                 sustain: 1,
                 release: 4
             }
-        }).connect(padFilterRef.current);
+        }).connect(padChorusRef.current);
         padSynthRef.current.volume.value = volumes.pad ?? DEFAULT_VOLUMES.pad;
 
-        // Drum Synth (Kick & Snare) - Very Soft / Lo-fi
+        // Kick — soft round thump (small pitch sweep, no laser drop)
         drumSynthRef.current = new Tone.MembraneSynth({
-            pitchDecay: 0.05,
-            octaves: 4,
+            pitchDecay: 0.04,
+            octaves: 3,
             oscillator: { type: "sine" },
             envelope: { attack: 0.01, decay: 0.4, sustain: 0.01, release: 1.4 }
-        }).connect(limiterRef.current); // Drums skip reverb to stay punchy (or maybe light reverb?)
+        }).connect(compressorRef.current);
         drumSynthRef.current.volume.value = volumes.drum ?? DEFAULT_VOLUMES.drum;
 
-        // Metal Synth (HiHats) - Shaker Vibe
-        metalSynthRef.current = new Tone.MetalSynth({
-            frequency: 200,
-            envelope: { attack: 0.01, decay: 0.05, release: 0.05 },
-            harmonicity: 3.1,
-            modulationIndex: 10,
-            resonance: 2000,
-            octaves: 1
-        }).connect(limiterRef.current); // Connect to Limiter for clarity (bypass filter)
-        metalSynthRef.current.volume.value = volumes.metal ?? DEFAULT_VOLUMES.metal;
+        // Snare — filtered noise burst (brush-like), replaces the pitched tom hit
+        snareFilterRef.current = new Tone.Filter(1800, "bandpass");
+        snareFilterRef.current.connect(compressorRef.current);
+        snareSynthRef.current = new Tone.NoiseSynth({
+            noise: { type: "pink" },
+            envelope: { attack: 0.002, decay: 0.15, sustain: 0 }
+        }).connect(snareFilterRef.current);
+        snareSynthRef.current.volume.value = volumes.drum ?? DEFAULT_VOLUMES.drum;
+
+        // Hi-hat — short high-passed noise tick (shaker), replaces the clangy MetalSynth
+        hatFilterRef.current = new Tone.Filter(8000, "highpass");
+        hatFilterRef.current.connect(compressorRef.current);
+        hatSynthRef.current = new Tone.NoiseSynth({
+            noise: { type: "white" },
+            envelope: { attack: 0.001, decay: 0.05, sustain: 0 }
+        }).connect(hatFilterRef.current);
+        hatSynthRef.current.volume.value = volumes.metal ?? DEFAULT_VOLUMES.metal;
 
         return () => {
+            if (pianoRef.current) pianoRef.current.dispose();
             if (synthRef.current) synthRef.current.dispose();
             if (padSynthRef.current) padSynthRef.current.dispose();
             if (drumSynthRef.current) drumSynthRef.current.dispose();
-            if (metalSynthRef.current) metalSynthRef.current.dispose();
+            if (snareSynthRef.current) snareSynthRef.current.dispose();
+            if (snareFilterRef.current) snareFilterRef.current.dispose();
+            if (hatSynthRef.current) hatSynthRef.current.dispose();
+            if (hatFilterRef.current) hatFilterRef.current.dispose();
             if (filterRef.current) filterRef.current.dispose();
-
-            // FIX 2 (Cleanup): Dispose the pad filter
             if (padFilterRef.current) padFilterRef.current.dispose();
-
+            if (padLfoRef.current) padLfoRef.current.dispose();
+            if (padChorusRef.current) padChorusRef.current.dispose();
             if (pianoReverbRef.current) pianoReverbRef.current.dispose();
             if (padReverbRef.current) padReverbRef.current.dispose();
+            if (compressorRef.current) compressorRef.current.dispose();
             if (limiterRef.current) limiterRef.current.dispose();
             if (gainRef.current) gainRef.current.dispose();
             if (recorderRef.current) recorderRef.current.dispose();
         };
-    }, [username, data]); // Re-run when data loads to switch instrument
+    }, [username]); // One engine per user; data no longer changes the instruments
 
     // Update separate volumes live
     useEffect(() => {
+        if (pianoRef.current) pianoRef.current.volume.rampTo(volumes.melody ?? DEFAULT_VOLUMES.melody, 0.1);
         if (synthRef.current) synthRef.current.volume.rampTo(volumes.melody ?? DEFAULT_VOLUMES.melody, 0.1);
         if (padSynthRef.current) padSynthRef.current.volume.rampTo(volumes.pad ?? DEFAULT_VOLUMES.pad, 0.1);
         if (drumSynthRef.current) drumSynthRef.current.volume.rampTo(volumes.drum ?? DEFAULT_VOLUMES.drum, 0.1);
-        if (metalSynthRef.current) metalSynthRef.current.volume.rampTo(volumes.metal ?? DEFAULT_VOLUMES.metal, 0.1);
+        if (snareSynthRef.current) snareSynthRef.current.volume.rampTo(volumes.drum ?? DEFAULT_VOLUMES.drum, 0.1);
+        if (hatSynthRef.current) hatSynthRef.current.volume.rampTo(volumes.metal ?? DEFAULT_VOLUMES.metal, 0.1);
     }, [volumes]);
 
     const prevVoicingRef = useRef(null); // last pad voicing (midi) for voice leading
@@ -242,10 +277,12 @@ export function useAudioEngine(username, volumes = DEFAULT_VOLUMES, data = null)
         return { note: scale[noteIndex], velocity };
     }, []);
 
-    // Play a resolved melody note, with slight timing/velocity humanization
+    // Play a resolved melody note, with slight timing/velocity humanization.
+    // Uses the sampled piano once its samples are in; falls back to the synth.
     const playNote = useCallback((note, velocity, time) => {
         const vel = Math.min(1, Math.max(0.1, velocity + (Math.random() - 0.5) * 0.08));
-        synthRef.current?.triggerAttackRelease(note, "8n", humanize(time), vel);
+        const lead = pianoRef.current?.loaded ? pianoRef.current : synthRef.current;
+        lead?.triggerAttackRelease(note, "4n", humanize(time), vel);
     }, []);
 
     // Play the chord for a progression step, voice-led from the previous chord.
@@ -273,13 +310,13 @@ export function useAudioEngine(username, volumes = DEFAULT_VOLUMES, data = null)
 
     // Play snare (slightly loose against the tight kick)
     const playSnare = useCallback((time) => {
-        drumSynthRef.current?.triggerAttackRelease("G2", "8n", humanize(time, 0.006));
+        snareSynthRef.current?.triggerAttackRelease("16n", humanize(time, 0.006), 0.6);
     }, []);
 
     // Play hi-hat
     const playHiHat = useCallback((time, velocity = 0.2) => {
         const vel = Math.max(0.05, velocity + (Math.random() - 0.5) * 0.08);
-        metalSynthRef.current?.triggerAttackRelease("32n", humanize(time, 0.006), vel);
+        hatSynthRef.current?.triggerAttackRelease("32n", humanize(time, 0.006), vel);
     }, []);
 
     // Start recording

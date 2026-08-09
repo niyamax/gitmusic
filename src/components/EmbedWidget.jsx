@@ -33,7 +33,7 @@ const EmbedWidget = () => {
     const [showLink, setShowLink] = useState(true);
     const widgetRef = useRef(null);
 
-    const audioEngine = useAudioEngine(username, { melody: -10, pad: -20, drum: -4, metal: -14 }, data);
+    const audioEngine = useAudioEngine(username, { melody: -10, pad: -20, drum: -4, metal: -14 });
     const sequencer = useSequencer(audioEngine, username);
 
     // Send height to parent for auto-resize iframe
