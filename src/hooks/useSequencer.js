@@ -27,7 +27,10 @@ export function useSequencer(audioEngine, username) {
     const sequenceRef = useRef(null);
     const chordPcsRef = useRef(null); // pitch classes of the chord currently under the melody
 
-    const { getMelodyNote, playNote, playChord, playKick, playSnare, playHiHat } = audioEngine;
+    const {
+        getMelodyNote, playNote, playChord, playKick, playSnare, playHiHat,
+        stopAllSound, resumeMaster, setBreathTempo
+    } = audioEngine;
 
     // Determine scale based on activity level
     // FIXED: Use Single Signature Scale for consistent musical journey per user
@@ -53,6 +56,7 @@ export function useSequencer(audioEngine, username) {
 
         await Tone.start();
         Tone.context.lookAhead = 0.1; // Increase lookahead for mobile stability
+        resumeMaster(); // undo the fade-out from a previous stop
 
         // Gentle swing on the 8th grid for groove
         Tone.Transport.swing = 0.15;
@@ -168,9 +172,10 @@ export function useSequencer(audioEngine, username) {
 
         Tone.Transport.bpm.value = calculatedBpm;
         setBpm(calculatedBpm);
+        setBreathTempo(calculatedBpm); // pad breathes once per progression cycle
         Tone.Transport.start();
         setIsPlaying(true);
-    }, [getMelodyNote, playNote, playChord, playKick, playSnare, playHiHat]);
+    }, [getMelodyNote, playNote, playChord, playKick, playSnare, playHiHat, resumeMaster, setBreathTempo]);
 
     // Stop playback
     const stop = useCallback(() => {
@@ -185,10 +190,12 @@ export function useSequencer(audioEngine, username) {
         Tone.Transport.cancel(); // Clear all scheduled events
         Tone.Transport.position = "0:0:0"; // Reset position safely
 
+        stopAllSound(); // release held notes and fade tails — stop means silence
+
         setIsPlaying(false);
         setActiveCol(-1);
         setActiveNotes([]);
-    }, []);
+    }, [stopAllSound]);
 
     // Toggle playback
     const toggle = useCallback(async (data) => {

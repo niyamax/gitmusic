@@ -303,6 +303,41 @@ export function useAudioEngine(username, volumes = DEFAULT_VOLUMES) {
 
     const loadingPadRef = useRef(null); // state of the loading-screen pad
 
+    // Bring the master back up before any new sound starts (stopAllSound fades it)
+    const resumeMaster = useCallback(() => {
+        const gain = gainRef.current?.gain;
+        if (gain) {
+            gain.cancelScheduledValues(Tone.now());
+            gain.rampTo(1, 0.05);
+        }
+    }, []);
+
+    // Stop means silence: release everything held and fast-fade the master
+    // so reverb tails don't wash on for ten more seconds.
+    const stopAllSound = useCallback(() => {
+        loadingPadRef.current = null;
+        padSynthRef.current?.releaseAll();
+        pianoRef.current?.releaseAll();
+        synthRef.current?.releaseAll();
+        const gain = gainRef.current?.gain;
+        if (gain) {
+            gain.cancelScheduledValues(Tone.now());
+            gain.rampTo(0, 0.25);
+        }
+    }, []);
+
+    // Tie the pad's breathing to the piece: one full breath per progression
+    // cycle (8 beats = 4 chords), phase-started on an inhale so the bed
+    // swells in as playback begins.
+    const setBreathTempo = useCallback((bpm) => {
+        const lfo = padBreathLfoRef.current;
+        if (!lfo) return;
+        lfo.stop();
+        lfo.frequency.value = bpm / 480;
+        lfo.phase = 270; // trough — rising as the music starts
+        lfo.start();
+    }, []);
+
     // While the loading animation shimmers, hold the tonic chord of the
     // signature scale on the pad — it foreshadows the key of the piece.
     // The breath LFO speeds up to ~2.5Hz to shimmer at the same rate as
@@ -311,6 +346,7 @@ export function useAudioEngine(username, volumes = DEFAULT_VOLUMES) {
         loadingPadRef.current = { pending: true };
         await Tone.start(); // resolves immediately inside a user gesture
         if (!loadingPadRef.current?.pending) return; // stopped before audio unlocked
+        resumeMaster(); // a previous stop may have faded the master out
 
         const mode = MODES[scaleType] || MODES.pentatonic;
         const pcs = [0, 2, 4].map(offset => mode[offset % mode.length]);
@@ -326,7 +362,7 @@ export function useAudioEngine(username, volumes = DEFAULT_VOLUMES) {
         }
         padSynthRef.current?.triggerAttack(notes);
         loadingPadRef.current = { pending: false };
-    }, []);
+    }, [resumeMaster]);
 
     // Release the loading pad when the loading animation ends.
     // handoff: playback is starting right now — melt the held chord over the
@@ -368,7 +404,9 @@ export function useAudioEngine(username, volumes = DEFAULT_VOLUMES) {
         prevVoicingRef.current = midis;
 
         const notes = midis.map(m => Tone.Frequency(m, 'midi').toNote());
-        padSynthRef.current?.triggerAttackRelease(notes, "1n", humanize(time, 0.02));
+        // 2n matches the chord-change rate (4 columns = 2 beats); the 4s
+        // release still overlaps naturally into the next chord
+        padSynthRef.current?.triggerAttackRelease(notes, "2n", humanize(time, 0.02));
         return pcs;
     }, []);
 
@@ -409,6 +447,9 @@ export function useAudioEngine(username, volumes = DEFAULT_VOLUMES) {
         playChord,
         startLoadingPad,
         stopLoadingPad,
+        stopAllSound,
+        resumeMaster,
+        setBreathTempo,
         playKick,
         playSnare,
         playHiHat,
