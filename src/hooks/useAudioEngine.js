@@ -301,6 +301,50 @@ export function useAudioEngine(username, volumes = DEFAULT_VOLUMES) {
         lead?.triggerAttackRelease(note, "4n", humanize(time), vel);
     }, []);
 
+    const loadingPadRef = useRef(null); // state of the loading-screen pad
+
+    // While the loading animation shimmers, hold the tonic chord of the
+    // signature scale on the pad — it foreshadows the key of the piece.
+    // The breath LFO speeds up to ~2.5Hz to shimmer at the same rate as
+    // the flashing grid cells (0.3-0.5s cycles).
+    const startLoadingPad = useCallback(async (scaleType) => {
+        loadingPadRef.current = { pending: true };
+        await Tone.start(); // resolves immediately inside a user gesture
+        if (!loadingPadRef.current?.pending) return; // stopped before audio unlocked
+
+        const mode = MODES[scaleType] || MODES.pentatonic;
+        const pcs = [0, 2, 4].map(offset => mode[offset % mode.length]);
+        const midis = voiceLead(pcs, prevVoicingRef.current);
+        prevVoicingRef.current = midis; // first music chord voice-leads from here
+        const notes = midis.map(m => Tone.Frequency(m, 'midi').toNote());
+
+        // Quicker envelope so the swell is audible even on short loads
+        padSynthRef.current?.set({ envelope: { attack: 0.8, release: 0.5 } });
+        if (padBreathLfoRef.current) {
+            padBreathLfoRef.current.frequency.value = 2.5;
+            padBreathLfoRef.current.min = 0.45;
+        }
+        padSynthRef.current?.triggerAttack(notes);
+        loadingPadRef.current = { pending: false };
+    }, []);
+
+    // Release the loading pad as soon as the loading animation ends
+    const stopLoadingPad = useCallback(() => {
+        const state = loadingPadRef.current;
+        loadingPadRef.current = null;
+        if (!state || state.pending) return;
+
+        padSynthRef.current?.releaseAll();
+        if (padBreathLfoRef.current) {
+            padBreathLfoRef.current.frequency.value = 0.125;
+            padBreathLfoRef.current.min = 0.15;
+        }
+        // Restore the dreamy playback envelope once the quick release is done
+        setTimeout(() => {
+            padSynthRef.current?.set({ envelope: { attack: 2, release: 4 } });
+        }, 600);
+    }, []);
+
     // Play the chord for a progression step, voice-led from the previous chord.
     // Returns the chord's pitch classes so the melody can target them.
     const playChord = useCallback((scaleType, step, time, { thin = false } = {}) => {
@@ -354,6 +398,8 @@ export function useAudioEngine(username, volumes = DEFAULT_VOLUMES) {
         getMelodyNote,
         playNote,
         playChord,
+        startLoadingPad,
+        stopLoadingPad,
         playKick,
         playSnare,
         playHiHat,

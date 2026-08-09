@@ -88,6 +88,10 @@ const GitSequencer = () => {
         setIsAnimating(true);
         setError(null);
 
+        // Pad swells in with the loading shimmer (skipped silently if audio
+        // isn't unlocked yet, e.g. the auto-load on page open)
+        audioEngine.startLoadingPad(scaleType);
+
         // Start animation timer
         const animationTimer = new Promise(resolve => setTimeout(resolve, 3000));
 
@@ -145,6 +149,7 @@ const GitSequencer = () => {
         // Wait for animation
         await animationTimer;
         setIsAnimating(false);
+        audioEngine.stopLoadingPad();
     };
 
     const handleSearch = (e) => {
