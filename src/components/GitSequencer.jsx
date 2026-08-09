@@ -781,6 +781,9 @@ const GitSequencer = () => {
                             type="text"
                             value={username}
                             onChange={(e) => {
+                                // Editing the user mid-play stops the music
+                                // (a username change rebuilds the audio engine)
+                                if (isPlaying) stop();
                                 setUsername(e.target.value);
                                 setShowCursor(true);
                                 setTimeout(updateCursorPos, 0);
