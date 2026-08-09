@@ -54,6 +54,7 @@ const GitSequencer = () => {
         currentPattern,
         bpm,
         autoScale,
+        play,
         toggle,
         stop,
         changeScale
@@ -149,7 +150,20 @@ const GitSequencer = () => {
         // Wait for animation
         await animationTimer;
         setIsAnimating(false);
-        audioEngine.stopLoadingPad();
+
+        // If the load succeeded and audio is unlocked (the loading pad was
+        // audible), glide straight into playback: the held tonic melts into
+        // the first chord of the piece instead of cutting to silence.
+        const canAutoPlay = resultData && !resultError
+            && Tone.getContext().state === 'running'
+            && Tone.Transport.state !== 'started';
+
+        if (canAutoPlay) {
+            audioEngine.stopLoadingPad({ handoff: true });
+            play(resultData);
+        } else {
+            audioEngine.stopLoadingPad();
+        }
     };
 
     const handleSearch = (e) => {

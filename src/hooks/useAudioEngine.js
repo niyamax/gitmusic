@@ -328,21 +328,30 @@ export function useAudioEngine(username, volumes = DEFAULT_VOLUMES) {
         loadingPadRef.current = { pending: false };
     }, []);
 
-    // Release the loading pad as soon as the loading animation ends
-    const stopLoadingPad = useCallback(() => {
+    // Release the loading pad when the loading animation ends.
+    // handoff: playback is starting right now — melt the held chord over the
+    // long playback release so it dissolves into the first music chord
+    // (which is the same voice-led tonic) instead of cutting.
+    const stopLoadingPad = useCallback(({ handoff = false } = {}) => {
         const state = loadingPadRef.current;
         loadingPadRef.current = null;
         if (!state || state.pending) return;
 
-        padSynthRef.current?.releaseAll();
         if (padBreathLfoRef.current) {
             padBreathLfoRef.current.frequency.value = 0.125;
             padBreathLfoRef.current.min = 0.15;
         }
-        // Restore the dreamy playback envelope once the quick release is done
-        setTimeout(() => {
+
+        if (handoff) {
             padSynthRef.current?.set({ envelope: { attack: 2, release: 4 } });
-        }, 600);
+            padSynthRef.current?.releaseAll();
+        } else {
+            padSynthRef.current?.releaseAll();
+            // Restore the dreamy playback envelope once the quick release is done
+            setTimeout(() => {
+                padSynthRef.current?.set({ envelope: { attack: 2, release: 4 } });
+            }, 600);
+        }
     }, []);
 
     // Play the chord for a progression step, voice-led from the previous chord.
