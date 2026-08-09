@@ -98,6 +98,8 @@ export function useAudioEngine(username, volumes = DEFAULT_VOLUMES) {
     const padFilterRef = useRef(null); // Dedicated filter for pads
     const padLfoRef = useRef(null); // Slow sweep on the pad filter for movement
     const padChorusRef = useRef(null); // Stereo width for the pad
+    const padBreathGainRef = useRef(null); // Breathing swell on the pad level
+    const padBreathLfoRef = useRef(null);
     const pianoRef = useRef(null); // Sampled grand piano (async load)
     const synthRef = useRef(null); // Synth fallback until/if samples load
     const padSynthRef = useRef(null);
@@ -184,13 +186,25 @@ export function useAudioEngine(username, volumes = DEFAULT_VOLUMES) {
         padLfoRef.current.connect(padFilterRef.current.frequency);
         padLfoRef.current.start();
 
+        // Breathing: the pad bed slowly recedes toward silence and swells
+        // back (~8s cycle). Sits before the reverb so the tail hangs on
+        // through each dip and the swell rises out of it. The dip and the
+        // filter sweep run at different periods, so the movement never
+        // repeats exactly.
+        padBreathGainRef.current = new Tone.Gain(1);
+        padBreathGainRef.current.connect(padFilterRef.current);
+
+        padBreathLfoRef.current = new Tone.LFO(0.125, 0.15, 1);
+        padBreathLfoRef.current.connect(padBreathGainRef.current.gain);
+        padBreathLfoRef.current.start();
+
         padChorusRef.current = new Tone.Chorus({
             frequency: 0.5,
             delayTime: 3.5,
             depth: 0.4,
             wet: 0.3
         }).start();
-        padChorusRef.current.connect(padFilterRef.current);
+        padChorusRef.current.connect(padBreathGainRef.current);
 
         padSynthRef.current = new Tone.PolySynth(Tone.Synth, {
             oscillator: { type: "fatsawtooth", count: 3, spread: 24 },
@@ -243,6 +257,8 @@ export function useAudioEngine(username, volumes = DEFAULT_VOLUMES) {
             if (padFilterRef.current) padFilterRef.current.dispose();
             if (padLfoRef.current) padLfoRef.current.dispose();
             if (padChorusRef.current) padChorusRef.current.dispose();
+            if (padBreathGainRef.current) padBreathGainRef.current.dispose();
+            if (padBreathLfoRef.current) padBreathLfoRef.current.dispose();
             if (pianoReverbRef.current) pianoReverbRef.current.dispose();
             if (padReverbRef.current) padReverbRef.current.dispose();
             if (compressorRef.current) compressorRef.current.dispose();
