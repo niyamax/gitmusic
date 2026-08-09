@@ -25,8 +25,9 @@ export function useSequencer(audioEngine, username) {
     const scaleTypeRef = useRef(signatureScale);
     const autoScaleRef = useRef(true);
     const sequenceRef = useRef(null);
+    const chordPcsRef = useRef(null); // pitch classes of the chord currently under the melody
 
-    const { playNote, playChord, playKick, playSnare, playHiHat } = audioEngine;
+    const { getMelodyNote, playNote, playChord, playKick, playSnare, playHiHat } = audioEngine;
 
     // Determine scale based on activity level
     // FIXED: Use Single Signature Scale for consistent musical journey per user
@@ -46,25 +47,6 @@ export function useSequencer(audioEngine, username) {
         return activity;
     };
 
-    // Find chord root from upcoming weeks
-    const findChordRoot = (data, colIndex) => {
-        let foundRootIndex = 0;
-        let maxLevel = -1;
-
-        for (let i = 0; i < 4; i++) {
-            const targetWeek = data.weeks[colIndex + i];
-            if (targetWeek) {
-                targetWeek.days.forEach((d, idx) => {
-                    if (d.level > 2 && d.level > maxLevel) {
-                        maxLevel = d.level;
-                        foundRootIndex = idx;
-                    }
-                });
-            }
-        }
-        return foundRootIndex;
-    };
-
     // Start playback
     const play = useCallback(async (data) => {
         if (!data) return;
@@ -72,6 +54,11 @@ export function useSequencer(audioEngine, username) {
         await Tone.start();
         Tone.context.lookAhead = 0.1; // Increase lookahead for mobile stability
 
+        // Gentle swing on the 8th grid for groove
+        Tone.Transport.swing = 0.15;
+        Tone.Transport.swingSubdivision = "8n";
+
+        chordPcsRef.current = null;
         const cols = data.weeks.map((_, i) => i);
 
         if (sequenceRef.current) sequenceRef.current.dispose();
@@ -84,9 +71,15 @@ export function useSequencer(audioEngine, username) {
             const blockActivity = getBlockActivity(data, colIndex);
 
             // --- CHORD PAD LOGIC ---
+            // Chords follow a curated progression per scale (one chord per 4-week
+            // block); quiet blocks get a thinner root+fifth voicing.
             if (colIndex % 4 === 0) {
-                const rootIndex = findChordRoot(data, colIndex);
-                playChord(scaleTypeRef.current, rootIndex, time);
+                chordPcsRef.current = playChord(
+                    scaleTypeRef.current,
+                    Math.floor(colIndex / 4),
+                    time,
+                    { thin: blockActivity <= 4 }
+                );
             }
 
             // --- SCALE/MOOD LOGIC ---
@@ -138,9 +131,28 @@ export function useSequencer(audioEngine, username) {
                     selectedNotes = shuffled.slice(0, 4);
                 }
 
+                // Resolve pitches first: strong beats snap to chord tones so the
+                // melody lands on the harmony; dedupe days that resolve to the
+                // same pitch (common after snapping).
+                const accent = beat === 0 || beat === 2;
+                const seen = new Set();
+                const resolved = [];
                 selectedNotes.forEach(({ day, index }) => {
-                    playNote(scaleTypeRef.current, index, day.level, time);
+                    const { note, velocity } = getMelodyNote(scaleTypeRef.current, index, day.level, {
+                        chordPcs: chordPcsRef.current,
+                        accent
+                    });
+                    if (seen.has(note)) return;
+                    seen.add(note);
+                    resolved.push({ note, velocity });
                 });
+
+                // Strum low-to-high (~30ms apart) instead of a block hit
+                resolved
+                    .sort((a, b) => Tone.Frequency(a.note).toMidi() - Tone.Frequency(b.note).toMidi())
+                    .forEach(({ note, velocity }, i) => {
+                        playNote(note, velocity, time + i * 0.03);
+                    });
 
                 Tone.Draw.schedule(() => {
                     setActiveCol(colIndex);
@@ -158,7 +170,7 @@ export function useSequencer(audioEngine, username) {
         setBpm(calculatedBpm);
         Tone.Transport.start();
         setIsPlaying(true);
-    }, [playNote, playChord, playKick, playSnare, playHiHat]);
+    }, [getMelodyNote, playNote, playChord, playKick, playSnare, playHiHat]);
 
     // Stop playback
     const stop = useCallback(() => {

@@ -17,15 +17,63 @@ const SCALES = {
     hirajoshi: ['C4', 'Db4', 'F4', 'G4', 'Ab4', 'C5', 'Db5']
 };
 
-const CHORD_ROOTS = {
-    pentatonic: ['C3', 'D3', 'E3', 'G3', 'A3', 'C4', 'D4'],
-    lydian: ['C3', 'E3', 'G3', 'A3', 'C4', 'E4', 'F#4'],
-    dorian: ['C3', 'Eb3', 'G3', 'A3', 'Bb3', 'C4', 'F4'],
-    phrygianDom: ['C3', 'E3', 'G3', 'Bb3', 'C4', 'E4', 'F4'],
-    mixolydian: ['C3', 'E3', 'G3', 'A3', 'Bb3', 'C4', 'D4'],
-    harmonicMinor: ['C3', 'Eb3', 'G3', 'Ab3', 'B3', 'C4', 'Eb4'],
-    hirajoshi: ['C3', 'Db3', 'F3', 'G3', 'Ab3', 'C4', 'Db4']
+// Full modes in scale order (pitch classes) — used to build real diatonic chords,
+// unlike the curated melody SCALES above which omit clashing degrees.
+const MODES = {
+    pentatonic: ['C', 'D', 'E', 'G', 'A'],
+    lydian: ['C', 'D', 'E', 'F#', 'G', 'A', 'B'],
+    dorian: ['C', 'D', 'Eb', 'F', 'G', 'A', 'Bb'],
+    phrygianDom: ['C', 'Db', 'E', 'F', 'G', 'Ab', 'Bb'],
+    mixolydian: ['C', 'D', 'E', 'F', 'G', 'A', 'Bb'],
+    harmonicMinor: ['C', 'D', 'Eb', 'F', 'G', 'Ab', 'B'],
+    hirajoshi: ['C', 'Db', 'F', 'G', 'Ab']
 };
+
+// Curated chord progressions per scale, as degrees into MODES.
+// Each chord holds for one 4-week block; the sequence loops across the year.
+const PROGRESSIONS = {
+    pentatonic: [0, 3, 4, 3],      // Am/C -> C/G -> Dsus -> C/G (quartal, open)
+    lydian: [0, 1, 0, 4],          // I -> II -> I -> V (classic bright lydian lift)
+    dorian: [0, 3, 0, 6],          // i -> IV -> i -> bVII (soulful vamp)
+    phrygianDom: [0, 1, 0, 1],     // I -> bII (flamenco push-pull)
+    mixolydian: [0, 6, 4, 6],      // I -> bVII -> v -> bVII (uplifting rock modal)
+    harmonicMinor: [0, 5, 4, 0],   // i -> bVI -> V -> i (dramatic cadence)
+    hirajoshi: [0, 2, 3, 0]        // Fm/C -> Db/F -> Gsus (quartal) -> Fm/C
+};
+
+// Pads stay in a low-mid window (F2..F4) regardless of voice-leading pulls
+const PAD_RANGE = { min: 41, max: 65 };
+
+// Given target midi voices from the previous chord, place each pitch class in the
+// octave that moves the least — minimal-motion voice leading.
+const voiceLead = (pitchClasses, prevMidis) => {
+    const targets = prevMidis && prevMidis.length ? prevMidis : [48, 52, 55];
+    return pitchClasses.map((pc, i) => {
+        const target = targets[i % targets.length];
+        let best = null;
+        for (let oct = 2; oct <= 4; oct++) {
+            const midi = Tone.Frequency(pc + oct).toMidi();
+            if (midi < PAD_RANGE.min || midi > PAD_RANGE.max) continue;
+            if (best === null || Math.abs(midi - target) < Math.abs(best - target)) best = midi;
+        }
+        return best ?? Tone.Frequency(pc + '3').toMidi();
+    });
+};
+
+// Find the nearest scale index whose pitch class belongs to the current chord
+const snapToChordTone = (scale, noteIndex, chordPcs) => {
+    for (let dist = 0; dist < scale.length; dist++) {
+        for (const dir of dist === 0 ? [0] : [-dist, dist]) {
+            const idx = noteIndex + dir;
+            if (idx < 0 || idx >= scale.length) continue;
+            if (chordPcs.includes(scale[idx].replace(/\d/g, ''))) return idx;
+        }
+    }
+    return noteIndex;
+};
+
+// Push events a hair late (never early — stays ahead of the audio clock)
+const humanize = (time, spread = 0.012) => time + Math.random() * spread;
 
 const VELOCITIES = [0, 0.5, 0.6, 0.7, 0.8];
 
@@ -179,22 +227,43 @@ export function useAudioEngine(username, volumes = DEFAULT_VOLUMES, data = null)
         if (metalSynthRef.current) metalSynthRef.current.volume.rampTo(volumes.metal ?? DEFAULT_VOLUMES.metal, 0.1);
     }, [volumes]);
 
-    // Play a melody note
-    const playNote = useCallback((scaleType, dayIndex, level, time) => {
+    const prevVoicingRef = useRef(null); // last pad voicing (midi) for voice leading
+
+    // Resolve which melody note a day should play (pure — no sound).
+    // On accented beats the note snaps to the nearest chord tone so the
+    // melody agrees with the pad underneath it.
+    const getMelodyNote = useCallback((scaleType, dayIndex, level, { chordPcs = null, accent = false } = {}) => {
         const scale = SCALES[scaleType] || SCALES.pentatonic;
-        const noteIndex = (dayIndex + level) % scale.length;
-        const note = scale[noteIndex];
-        const vel = VELOCITIES[level] || 0.5;
-        synthRef.current?.triggerAttackRelease(note, "8n", time, vel);
+        let noteIndex = (dayIndex + level) % scale.length;
+        if (accent && chordPcs) {
+            noteIndex = snapToChordTone(scale, noteIndex, chordPcs);
+        }
+        const velocity = (VELOCITIES[level] || 0.5) + (accent ? 0.05 : 0);
+        return { note: scale[noteIndex], velocity };
     }, []);
 
-    // Play a chord
-    const playChord = useCallback((scaleType, rootIndex, time) => {
-        const roots = CHORD_ROOTS[scaleType] || CHORD_ROOTS.pentatonic;
-        const rootNote = roots[rootIndex % 7];
-        const thirdNote = roots[(rootIndex + 2) % 7];
-        const fifthNote = roots[(rootIndex + 4) % 7];
-        padSynthRef.current?.triggerAttackRelease([rootNote, thirdNote, fifthNote], "1n", time);
+    // Play a resolved melody note, with slight timing/velocity humanization
+    const playNote = useCallback((note, velocity, time) => {
+        const vel = Math.min(1, Math.max(0.1, velocity + (Math.random() - 0.5) * 0.08));
+        synthRef.current?.triggerAttackRelease(note, "8n", humanize(time), vel);
+    }, []);
+
+    // Play the chord for a progression step, voice-led from the previous chord.
+    // Returns the chord's pitch classes so the melody can target them.
+    const playChord = useCallback((scaleType, step, time, { thin = false } = {}) => {
+        const mode = MODES[scaleType] || MODES.pentatonic;
+        const progression = PROGRESSIONS[scaleType] || PROGRESSIONS.pentatonic;
+        const degree = progression[step % progression.length];
+        const pcs = [0, 2, 4].map(offset => mode[(degree + offset) % mode.length]);
+
+        // Quiet blocks get an open root+fifth instead of the full triad
+        const voicedPcs = thin ? [pcs[0], pcs[2]] : pcs;
+        const midis = voiceLead(voicedPcs, prevVoicingRef.current);
+        prevVoicingRef.current = midis;
+
+        const notes = midis.map(m => Tone.Frequency(m, 'midi').toNote());
+        padSynthRef.current?.triggerAttackRelease(notes, "1n", humanize(time, 0.02));
+        return pcs;
     }, []);
 
     // Play kick drum
@@ -202,14 +271,15 @@ export function useAudioEngine(username, volumes = DEFAULT_VOLUMES, data = null)
         drumSynthRef.current?.triggerAttackRelease("C2", "8n", time);
     }, []);
 
-    // Play snare
+    // Play snare (slightly loose against the tight kick)
     const playSnare = useCallback((time) => {
-        drumSynthRef.current?.triggerAttackRelease("G2", "8n", time);
+        drumSynthRef.current?.triggerAttackRelease("G2", "8n", humanize(time, 0.006));
     }, []);
 
     // Play hi-hat
     const playHiHat = useCallback((time, velocity = 0.2) => {
-        metalSynthRef.current?.triggerAttackRelease("32n", time, velocity);
+        const vel = Math.max(0.05, velocity + (Math.random() - 0.5) * 0.08);
+        metalSynthRef.current?.triggerAttackRelease("32n", humanize(time, 0.006), vel);
     }, []);
 
     // Start recording
@@ -228,6 +298,7 @@ export function useAudioEngine(username, volumes = DEFAULT_VOLUMES, data = null)
     }, []);
 
     return {
+        getMelodyNote,
         playNote,
         playChord,
         playKick,
@@ -236,7 +307,8 @@ export function useAudioEngine(username, volumes = DEFAULT_VOLUMES, data = null)
         startRecording,
         stopRecording,
         SCALES,
-        CHORD_ROOTS,
+        MODES,
+        PROGRESSIONS,
         VELOCITIES
     };
 }
