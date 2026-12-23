@@ -1,71 +1,68 @@
-/* ===== GIT MUSIC - HYBRID TERMINAL STYLE ===== */
-
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 
 :root {
-  --bg: #0d0d0d;
-  --border: #f23400;
-  --text: #aaaaaa;
-  --text-dim: #555555;
-  --text-bright: #ffffff;
-  --accent: #f23400;
-  --accent-cyan: #66cccc;
-  --accent-yellow: #dcdcaa;
-  --success: #4ec9b0;
-  --error: #cc5533;
-  --level-0: #1a1a1a;
-  --level-1: #0e4429;
-  --level-2: #006d32;
-  --level-3: #26a641;
-  --level-4: #39d353;
+    color-scheme: dark;
+    --bg: #0d0e0d;
+    --text: #f0f0e9;
+    --muted: #a3aaa4;
+    --orange: #ff693e;
+    --aqua: #70d6c1;
+    --rule: #313632;
+    --edge: #606660;
+    --gap: clamp(1px, .32vw, 4px);
+    font: 14px/1.5 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    background: var(--bg);
+    color: var(--text);
 }
-
-* {
-  box-sizing: border-box;
+* { box-sizing: border-box; }
+body, h1, p { margin: 0; }
+button, select, input, textarea {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 1px solid var(--edge);
+    border-radius: 4px;
+    min-height: 44px;
+    padding: 0 16px;
 }
-
-body {
-  margin: 0;
-  padding: 1rem;
-  background: var(--bg);
-  color: var(--text);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 14px;
-  line-height: 1.5;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
+button, select { cursor: pointer; }
+button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; font-weight: 500; }
+button:disabled { cursor: default; opacity: .44; }
+:focus-visible { outline: 2px solid var(--aqua); outline-offset: 4px; }
+.primary { background: var(--orange); color: #12100e; font-weight: 700; border-color: var(--orange); min-width: 108px; }
+@media (hover:hover) and (pointer:fine) {
+    button:not(:disabled):hover, select:hover { border-color: var(--text); }
+    .primary:hover:not(:disabled) { background: #ff825b; }
+    button, select { transition: border-color 150ms ease, background-color 150ms ease; }
 }
-
-.app-container {
-  width: 100%;
-  max-width: 650px;
-  overflow-x: hidden;
+@media (prefers-reduced-motion:reduce) {
+    button, select { transition: none; }
 }
-
-/* Mobile overflow fix */
+.grid, .months { display: grid; grid-template-columns: repeat(52, minmax(0, 1fr)); gap: var(--gap); }
+.week { display: grid; gap: var(--gap); position: relative; }
+.cell { width: 100%; aspect-ratio: 1; background: #282b29; border-radius: clamp(1px, .27vw, 3px); }
+.level-1 { background: #19774c; }
+.level-2 { background: #22a55c; }
+.level-3 { background: #48cd71; }
+.level-4 { background: #93ef87; }
+.current::before {
+    content: '';
+    position: absolute;
+    inset: -5px calc(var(--gap) * -.5);
+    pointer-events: none;
+    border: 1.5px solid var(--orange);
+    border-radius: 3px;
+}
+.current::after {
+    content: '';
+    position: absolute;
+    top: -5px;
+    width: 100%;
+    border-top: 3px solid var(--orange);
+}
+.sounding { background: white; border-radius: 50%; box-shadow: 0 0 8px #fff6; }
 @media (max-width: 600px) {
-  html {
-    overflow-x: hidden;
-  }
-
-  body {
-    overflow-x: hidden;
-    padding: 0.75rem;
-    width: 100%;
-    min-width: 0;
-  }
-
-  #root {
-    width: 100%;
-    max-width: 100%;
-    overflow-x: hidden;
-  }
-
-  .app-container {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-  }
+    .cell { aspect-ratio: .72; }
+    .current::before { border-width: 1px; }
+    .sounding { box-shadow: none; }
 }

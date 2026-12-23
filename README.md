@@ -51,6 +51,20 @@ npm install
 npm run dev
 ```
 
+### Local Trance stem audition
+
+The bundled Trance preset includes a CC0 electronic kit. For the optional
+performed mix, point the dev server at an existing local stem bank and add
+`style=trance&trance=stems` to a profile URL.
+
+```sh
+GITMUSIC_TRANCE_STEMS_DIR=/path/to/local/stems npm run dev -- --host 127.0.0.1
+```
+
+The directory needs the paired `trance-performance.json` clip index and
+`trance-performance.mp3` sample bank. Keep these files outside the repository
+when the source samples are licensed for local production use.
+
 ## License
 
-MIT
+MIT for the application code. See [instrument credits](public/instruments/CREDITS.txt) for the bundled audio.

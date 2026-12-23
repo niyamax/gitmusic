@@ -35,9 +35,10 @@ export async function fetchGitHubContributions(username) {
     }
 
     try {
-        const response = await axios.get(`${GITHUB_API}${username}`);
+        const response = await axios.get(`${GITHUB_API}${encodeURIComponent(username)}`, { timeout: 10000 });
         // User exists but has no contributions - return empty grid
-        if (!response.data.contributions || response.data.contributions.length === 0) {
+        if (!Array.isArray(response.data?.contributions)) return { data: null, error: 'Invalid GitHub response' };
+        if (response.data.contributions.length === 0) {
             return { data: generateEmptyGrid(), error: null };
         }
         const normalized = normalizeGitHubData(response.data.contributions);
@@ -60,7 +61,7 @@ export async function fetchGitLabContributions(username) {
     }
 
     try {
-        const response = await axios.get(`${GITLAB_API}?username=${encodeURIComponent(username)}`);
+        const response = await axios.get(`${GITLAB_API}?username=${encodeURIComponent(username)}`, { timeout: 10000 });
 
         // Check if proxy returned an error
         if (response.data && response.data.error) {
@@ -68,7 +69,8 @@ export async function fetchGitLabContributions(username) {
         }
 
         // User exists but has no contributions - return empty grid
-        if (!response.data || Object.keys(response.data).length === 0) {
+        if (!response.data || typeof response.data !== 'object') return { data: null, error: 'Invalid GitLab response' };
+        if (Object.keys(response.data).length === 0) {
             return { data: generateEmptyGrid(), error: null };
         }
 
@@ -105,7 +107,10 @@ function normalizeGitHubData(flatContributions) {
 
     const contributionMap = new Map();
     flatContributions.forEach(item => {
-        contributionMap.set(item.date, item);
+        const count = Number(item.count);
+        if (!Number.isSafeInteger(count) || count < 0 || count > 1e9) return null;
+        const level = count ? Math.min(4, Math.max(1, Math.floor(Number(item.level) || 1))) : 0;
+        contributionMap.set(item.date, { count, level });
     });
 
     const today = new Date();
@@ -144,7 +149,9 @@ function normalizeGitLabData(calendarData) {
     const counts = Object.values(calendarData);
     const maxCount = Math.max(...counts, 1);
 
-    Object.entries(calendarData).forEach(([date, count]) => {
+    Object.entries(calendarData).forEach(([date, raw]) => {
+        const count = Number(raw);
+        if (!Number.isSafeInteger(count) || count < 0 || count > 1e9) return;
         // Calculate level (0-4) based on count relative to max
         let level = 0;
         if (count > 0) {

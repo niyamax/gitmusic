@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { generateMockData } from '../utils/generateGraph';
-import { parseISO, format, isValid, startOfWeek, addDays, subWeeks, isSameDay } from 'date-fns';
+import { format, startOfWeek, addDays, subWeeks } from 'date-fns';
 
 const API_BASE = 'https://github-contributions-api.jogruber.de/v4/';
 

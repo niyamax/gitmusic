@@ -1,0 +1,205 @@
+GIT MUSIC / RECORDINGS
+
+Selected recordings from the Versilian Community Sample Library (VCSL)
+and VS Chamber Orchestra 2 Community Edition, distributed under CC0 1.0.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+VCSL by Versilian Studios and contributors
+https://github.com/sgossner/VCSL/tree/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e
+
+VSCO 2 CE recorded by Sam Gossner and Simon Dalzell, editing by Elan Hickler
+https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e
+
+Virtuosity Drums by Versilian Studios and Karoryfer Samples
+Played by Austin McMahon. CC0 1.0
+https://versilian-studios.com/virtuosity-drums/
+https://github.com/sfzinstruments/virtuosity_drums/tree/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc
+
+Strings/ paths are from VSCO 2 CE, Samples/ paths from Virtuosity Drums,
+all others from VCSL. Excerpts were trimmed, filtered, level matched, faded
+and encoded as stereo MP3s. Kit recordings combine two mic positions per
+hit. Bass pitches were measured and the bass stereo width narrowed.
+The index lists MIDI pitch, start and duration in seconds.
+
+grand2-36  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C2_vl2_rr1.wav
+grand2-40  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E2_vl2_rr1.wav
+grand2-44  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#2_vl2_rr1.wav
+grand2-48  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C3_vl2_rr1.wav
+grand2-50  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D3_vl2_rr1.wav
+grand2-52  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E3_vl2_rr1.wav
+grand2-54  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#3_vl2_rr1.wav
+grand2-56  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#3_vl2_rr1.wav
+grand2-58  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_A#3_vl2_rr1.wav
+grand2-60  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C4_vl2_rr1.wav
+grand2-62  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D4_vl2_rr1.wav
+grand2-64  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E4_vl2_rr1.wav
+grand2-66  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#4_vl2_rr1.wav
+grand2-68  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#4_vl2_rr1.wav
+grand2-70  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_A#4_vl2_rr1.wav
+grand2-72  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C5_vl2_rr1.wav
+grand2-74  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D5_vl2_rr1.wav
+grand2-76  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E5_vl2_rr1.wav
+grand2-78  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#5_vl2_rr1.wav
+grand2-80  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#5_vl2_rr1.wav
+grand3-48  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C3_vl3_rr1.wav
+grand3-50  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D3_vl3_rr1.wav
+grand3-52  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E3_vl3_rr1.wav
+grand3-54  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#3_vl3_rr1.wav
+grand3-56  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#3_vl3_rr1.wav
+grand3-58  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_A#3_vl3_rr1.wav
+grand3-60  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C4_vl3_rr1.wav
+grand3-62  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D4_vl3_rr1.wav
+grand3-64  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E4_vl3_rr1.wav
+grand3-66  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#4_vl3_rr1.wav
+grand3-68  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#4_vl3_rr1.wav
+grand3-70  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_A#4_vl3_rr1.wav
+grand3-72  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C5_vl3_rr1.wav
+grand3-74  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D5_vl3_rr1.wav
+grand3-76  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E5_vl3_rr1.wav
+grand3-78  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#5_vl3_rr1.wav
+grand3-80  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#5_vl3_rr1.wav
+grand4-56  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#3_vl4_rr1.wav
+grand4-60  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C4_vl4_rr1.wav
+grand4-64  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E4_vl4_rr1.wav
+grand4-68  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#4_vl4_rr1.wav
+grand4-72  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C5_vl4_rr1.wav
+grand4-76  Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E5_vl4_rr1.wav
+cello-36  Strings/Cello Section/susvib/susvib_C1_v1_1.wav
+cello-40  Strings/Cello Section/susvib/susvib_E1_v1_1.wav
+cello-43  Strings/Cello Section/susvib/susvib_G1_v1_1.wav
+cello-47  Strings/Cello Section/susvib/susvib_B1_v1_1.wav
+cello-50  Strings/Cello Section/susvib/susvib_D2_v1_1.wav
+cello-53  Strings/Cello Section/susvib/susvib_F2_v1_1.wav
+cello-57  Strings/Cello Section/susvib/susvib_A2_v1_1.wav
+cello-60  Strings/Cello Section/susvib/susvib_C3_v1_1.wav
+cello-64  Strings/Cello Section/susvib/susvib_E3_v1_1.wav
+cello-67  Strings/Cello Section/susvib/susvib_G3_v1_1.wav
+cello-71  Strings/Cello Section/susvib/susvib_B3_v1_1.wav
+cello-74  Strings/Cello Section/susvib/susvib_D4_v1_1.wav
+vibes-60  Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_C3_v1_rr2_Main.wav
+vibes-64  Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_E3_v1_rr2_Main.wav
+vibes-67  Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_G3_v1_rr1_Main.wav
+vibes-71  Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_B3_v1_rr1_Main.wav
+vibes-74  Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_D4_v1_rr1_Main.wav
+vibes-77  Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_F4_v1_rr1_Main.wav
+vibes-81  Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_A4_v1_rr1_Main.wav
+vibes-84  Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_C5_v1_rr1_Main.wav
+vibes-88  Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_E5_v1_rr1_Main.wav
+bow-64  Idiophones/Struck Idiophones/Vibraphone/Bowed/Vibes_bowed_E3_rr1_Main.wav
+bow-67  Idiophones/Struck Idiophones/Vibraphone/Bowed/Vibes_bowed_G3_rr1_Main.wav
+bow-74  Idiophones/Struck Idiophones/Vibraphone/Bowed/Vibes_bowed_D4_rr1_Main.wav
+bow-81  Idiophones/Struck Idiophones/Vibraphone/Bowed/Vibes_bowed_A4_rr1_Main.wav
+bow-88  Idiophones/Struck Idiophones/Vibraphone/Bowed/Vibes_bowed_E5_rr1_Main.wav
+release-48  Chordophones/Zithers/Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_C3_vl2_rr1.wav
+release-52  Chordophones/Zithers/Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_E3_vl2_rr1.wav
+release-56  Chordophones/Zithers/Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_G#3_vl2_rr1.wav
+release-60  Chordophones/Zithers/Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_C4_vl2_rr1.wav
+release-64  Chordophones/Zithers/Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_E4_vl2_rr1.wav
+release-68  Chordophones/Zithers/Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_G#4_vl2_rr1.wav
+release-72  Chordophones/Zithers/Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_C5_vl2_rr1.wav
+release-76  Chordophones/Zithers/Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_E5_vl2_rr1.wav
+harp-60  Strings/Harp/KSHarp_C3_mf.wav
+harp-64  Strings/Harp/KSHarp_E3_mf.wav
+harp-67  Strings/Harp/KSHarp_G3_mf.wav
+harp-71  Strings/Harp/KSHarp_B3_mf.wav
+harp-74  Strings/Harp/KSHarp_D4_mf.wav
+harp-77  Strings/Harp/KSHarp_F4_mf.wav
+harp-81  Strings/Harp/KSHarp_A4_mf.wav
+harp-84  Strings/Harp/KSHarp_C5_mf.wav
+upright-49  Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_C#2.wav
+upright-61  Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_C#3.wav
+upright-73  Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_C#4.wav
+upright-53  Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_F2.wav
+upright-65  Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_F3.wav
+upright-77  Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_F4.wav
+upright-57  Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_A2.wav
+upright-69  Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_A3.wav
+upright-81  Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl1_rr1_A4.wav
+shaker1  Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerLowFaster_Down_rr1.wav
+cajon1  Idiophones/Struck Idiophones/Cajon/Cajon_hit2_mp_rr1.wav
+shaker2  Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerLowFaster_Down_rr2.wav
+cajon2  Idiophones/Struck Idiophones/Cajon/Cajon_hit2_mp_rr2.wav
+accent1-31  Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_G0_v3_rr1.wav
+accent1-34  Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_A#0_v3_rr1.wav
+accent1-36  Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_C1_v3_rr1.wav
+accent1-40  Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_E1_v3_rr1.wav
+accent2-31  Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_G0_v3_rr2.wav
+accent2-34  Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_A#0_v3_rr2.wav
+accent2-36  Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_C1_v3_rr2.wav
+accent2-40  Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_E1_v3_rr2.wav
+bass1-31  Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_G0_v1_rr1.wav
+bass1-34  Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_A#0_v1_rr1.wav
+bass1-36  Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_C1_v1_rr1.wav
+bass1-38  Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_D1_v1_rr1.wav
+bass1-40  Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_E1_v1_rr1.wav
+bass1-42  Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_F#1_v1_rr1.wav
+bass1-44  Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_G#1_v1_rr1.wav
+bass1-45  Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_A1_v1_rr1.wav
+bass1-49  Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_C#2_v1_rr1.wav
+bass1-52  Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_E2_v1_rr1.wav
+bass2-31  Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_G0_v1_rr2.wav
+bass2-34  Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_A#0_v1_rr2.wav
+bass2-36  Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_C1_v1_rr2.wav
+bass2-38  Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_D1_v1_rr2.wav
+bass2-40  Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_E1_v1_rr2.wav
+bass2-42  Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_F#1_v1_rr2.wav
+bass2-44  Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_G#1_v1_rr2.wav
+bass2-45  Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_A1_v1_rr2.wav
+bass2-49  Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_C#2_v1_rr2.wav
+bass2-52  Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_E2_v1_rr2.wav
+kick1  Samples/mid/kick/mid_kick_snoff_vl1_rr1.flac + Samples/kickmic/kick/kickmic_kick_snoff_vl1_rr1.flac
+kick2  Samples/mid/kick/mid_kick_snoff_vl1_rr2.flac + Samples/kickmic/kick/kickmic_kick_snoff_vl1_rr2.flac
+kick3  Samples/mid/kick/mid_kick_snoff_vl1_rr3.flac + Samples/kickmic/kick/kickmic_kick_snoff_vl1_rr3.flac
+thump1  Samples/mid/kick/mid_kick_snoff_vl2_rr1.flac + Samples/kickmic/kick/kickmic_kick_snoff_vl2_rr1.flac
+thump2  Samples/mid/kick/mid_kick_snoff_vl2_rr2.flac + Samples/kickmic/kick/kickmic_kick_snoff_vl2_rr2.flac
+thump3  Samples/mid/kick/mid_kick_snoff_vl2_rr3.flac + Samples/kickmic/kick/kickmic_kick_snoff_vl2_rr3.flac
+snare1  Samples/mid/snare/mid_snare_center_vl5.flac + Samples/snaremic/snare/snaremic_snare_center_vl5.flac
+snare2  Samples/mid/snare/mid_snare_center_vl7.flac + Samples/snaremic/snare/snaremic_snare_center_vl7.flac
+snare3  Samples/mid/snare/mid_snare_center_vl9.flac + Samples/snaremic/snare/snaremic_snare_center_vl9.flac
+ghost1  Samples/mid/snare/mid_snare_center_vl2.flac + Samples/snaremic/snare/snaremic_snare_center_vl2.flac
+ghost2  Samples/mid/snare/mid_snare_center_vl3.flac + Samples/snaremic/snare/snaremic_snare_center_vl3.flac
+ghost3  Samples/mid/snare/mid_snare_center_vl4.flac + Samples/snaremic/snare/snaremic_snare_center_vl4.flac
+rim1  Samples/mid/snare/mid_snare_crossstick_vl3.flac + Samples/snaremic/snare/snaremic_snare_crossstick_vl3.flac
+rim2  Samples/mid/snare/mid_snare_crossstick_vl4.flac + Samples/snaremic/snare/snaremic_snare_crossstick_vl4.flac
+rim3  Samples/mid/snare/mid_snare_crossstick_vl5.flac + Samples/snaremic/snare/snaremic_snare_crossstick_vl5.flac
+hat1  Samples/mid/hh/mid_hh_closed_vl1_rr1.flac + Samples/oh/hh/oh_hh_closed_vl1_rr1.flac
+hat2  Samples/mid/hh/mid_hh_closed_vl1_rr2.flac + Samples/oh/hh/oh_hh_closed_vl1_rr2.flac
+hat3  Samples/mid/hh/mid_hh_closed_vl1_rr3.flac + Samples/oh/hh/oh_hh_closed_vl1_rr3.flac
+ride1  Samples/mid/flatride/mid_flatride_ride_vl1_rr1.flac + Samples/oh/flatride/oh_flatride_ride_vl1_rr1.flac
+ride2  Samples/mid/flatride/mid_flatride_ride_vl1_rr2.flac + Samples/oh/flatride/oh_flatride_ride_vl1_rr2.flac
+ride3  Samples/mid/flatride/mid_flatride_ride_vl1_rr3.flac + Samples/oh/flatride/oh_flatride_ride_vl1_rr3.flac
+pedal1  Samples/mid/hh/mid_hh_pedal_vl2_rr1.flac + Samples/oh/hh/oh_hh_pedal_vl2_rr1.flac
+pedal2  Samples/mid/hh/mid_hh_pedal_vl2_rr2.flac + Samples/oh/hh/oh_hh_pedal_vl2_rr2.flac
+pedal3  Samples/mid/hh/mid_hh_pedal_vl2_rr3.flac + Samples/oh/hh/oh_hh_pedal_vl2_rr3.flac
+
+Additional VCSL percussion (CC0)
+tap1  Idiophones/Struck Idiophones/Cajon/Cajon_hit3_p_rr1.wav
+frame1  Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v2_rr1_Sum.wav
+mute1  Membranophones/Struck Membranophones/Frame Drum/HDrumS_HitMuted_v2_rr1_Sum.wav
+triangle1  Idiophones/Struck Idiophones/Triangles/Triangle3_HitFM_v1_rr1_Mid.wav
+timp1  Membranophones/Struck Membranophones/Timpani 2/Hit/Timpani1A_hit_v2_rr1_main.wav
+tap2  Idiophones/Struck Idiophones/Cajon/Cajon_hit3_p_rr2.wav
+frame2  Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v2_rr2_Sum.wav
+mute2  Membranophones/Struck Membranophones/Frame Drum/HDrumS_HitMuted_v2_rr2_Sum.wav
+triangle2  Idiophones/Struck Idiophones/Triangles/Triangle3_HitFM_v1_rr2_Mid.wav
+timp2  Membranophones/Struck Membranophones/Timpani 2/Hit/Timpani1A_hit_v2_rr2_main.wav
+swell1  Idiophones/Struck Idiophones/Suspended Cymbal 1/susCymb1_cresc_1.5s.wav
+
+The Chiptune kick, snare and hat are original synthesized one-shots made
+for Git Music using pitch envelopes, quantization and filtered noise.
+
+TRANCE
+
+Octal house-core one-shots by Octal Music, CC0 1.0.
+https://github.com/octalmusic/octal-samples/tree/22d222ce36e290ba3792c776811aa9c69dcc8776
+https://creativecommons.org/publicdomain/zero/1.0/
+
+tranceKick1    samples/kicks/punch-01.wav
+tranceClap1    samples/claps/classic-02.wav
+tranceClosed1  samples/hats/closed-03.wav
+tranceOpen1    samples/hats/open-02.wav
+tranceRise1    samples/fx/riser-01.wav
+
+One-shots were trimmed, faded, level matched and encoded as stereo MP3.
+The sampled pluck and bow use the harp and cello listed above. Synth bass,
+lead, pluck and wide pad use Tone.js.
