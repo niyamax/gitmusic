@@ -67,4 +67,5 @@ when the source samples are licensed for local production use.
 
 ## License
 
-MIT for the application code. See [instrument credits](public/instruments/CREDITS.txt) for the bundled audio.
+The application code is licensed under the [MIT License](./LICENSE). Copyright (c) 2026 Niyas V.
+See [instrument credits](public/instruments/CREDITS.txt) for the bundled audio.
